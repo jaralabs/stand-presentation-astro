@@ -1,0 +1,358 @@
+---
+import '../styles/global.css';
+import { caseSummary } from '../data/case.js';
+
+const pageShell = 'mx-auto max-w-[min(1680px,calc(100vw-clamp(2rem,6vw,7rem)))] max-[1180px]:max-w-[calc(100vw-2rem)] max-sm:max-w-[calc(100vw-1.25rem)]';
+const sectionShell = `${pageShell} py-[clamp(3.5rem,7vw,6.5rem)] max-sm:py-[3.25rem]`;
+const kicker = 'mb-4 text-[0.78rem] font-black uppercase tracking-[0.18em] text-clay-500';
+const heading = 'm-0 text-balance text-[clamp(2.1rem,5vw,4.6rem)] leading-[0.96] tracking-[-0.065em]';
+const mutedParagraph = 'max-w-[760px] text-[1.04rem] leading-[1.75] text-[#52615d]';
+const panelCard = 'rounded-[2rem] border border-[rgba(7,21,18,0.14)] bg-[#fffdf5] p-[clamp(1.25rem,3vw,2rem)] shadow-[0_18px_52px_rgba(7,21,18,0.08)]';
+
+const activityNumber = 1;
+const activityTitle = 'Analisis de decisiones frente a la doble lealtad';
+const activityDescription = 'Para cada situacion del caso, identifica la alternativa mas defendible, justifica tu eleccion y revisa la retroalimentacion bioetica. La actividad tiene 5 preguntas de opcion multiple.';
+
+const quiz = [
+  {
+    title: 'Notificacion de la aseguradora',
+    body: 'A la decimo tercera sesion, la aseguradora ficticia notifica que solo autorizara diez sesiones mas y exige el alta. ¿Cual es la decision inicial mas defendible para Sofia?',
+    options: [
+      { id: 'a', label: 'Acatar de inmediato la orden de alta para evitar problemas administrativos.' },
+      { id: 'b', label: 'Suspender las sesiones sin avisar al paciente hasta reunir a la coordinacion.' },
+      { id: 'c', label: 'Notificar al paciente y a la familia, documentar la situacion y escalar al comite de bioetica antes de cualquier alta.' },
+      { id: 'd', label: 'Cambiar el plan terapeutico por uno mas corto sin consultar al equipo tratante.' },
+    ],
+    correctId: 'c',
+    rationale: 'La transparencia con el paciente y la documentacion formal protegen la autonomia y abren un canal institucional legitimo para deliberar.',
+  },
+  {
+    title: 'Presion de la coordinacion',
+    body: 'La coordinacion del centro le recuerda a Sofia la meta financiera del mes y le insinua sanciones si no cierra el caso. ¿Que respuesta etica es la mas solida?',
+    options: [
+      { id: 'a', label: 'Ceder a la presion y cerrar el caso para proteger su estabilidad laboral.' },
+      { id: 'b', label: 'Presentar una objecion fundamentada por escrito, proponer un plan alterno y solicitar el acompañamiento del comite.' },
+      { id: 'c', label: 'Hablar mal de la coordinacion con el paciente para justificar el cierre.' },
+      { id: 'd', label: 'Transferir el caso sin explanation a otro profesional del centro.' },
+    ],
+    correctId: 'b',
+    rationale: 'La objecion documentada y el plan alterno ejercen la responsabilidad profesional sin abandonar el cuidado ni escalar el conflicto.',
+  },
+  {
+    title: 'Solicitud de sesiones autogestionadas',
+    body: 'El paciente ofrece pagar de su bolsillo las sesiones que la aseguradora no cubre. ¿Que consideracion etica debe pesar mas en la decision?',
+    options: [
+      { id: 'a', label: 'Aceptar sin mas, porque el paciente es libre de gastar su dinero.' },
+      { id: 'b', label: 'Evaluar la equidad del acceso, la sostenibilidad del plan y registrar el consentimiento informado antes de continuar.' },
+      { id: 'c', label: 'Rechazar de inmediato por considerar inmoral todo pago directo.' },
+      { id: 'd', label: 'Aceptar sin documentar para evitar controles administrativos.' },
+    ],
+    correctId: 'b',
+    rationale: 'La autonomia del paciente se respeta cuando se garantiza informacion completa, equidad y trazabilidad clinica.',
+  },
+  {
+    title: 'Registro clinico del conflicto',
+    body: 'Sofia decide continuar el plan de manera informal, sin dejar constancia en la historia clinica. ¿Cual es la consecuencia etica y legal mas importante?',
+    options: [
+      { id: 'a', label: 'El paciente conserva su autonomia sin riesgo.' },
+      { id: 'b', label: 'La aseguradora aprueba automaticamente las sesiones restantes.' },
+      { id: 'c', label: 'La profesional queda expuesta a sanciones disciplinarias y a una posible demanda por abandono o incumplimiento.' },
+      { id: 'd', label: 'El equipo de salud queda protegido automaticamente.' },
+    ],
+    correctId: 'c',
+    rationale: 'Sin registro escrito, la profesional asume sola la decision y pierde respaldo institucional ante auditorias o litigios.',
+  },
+  {
+    title: 'Cierre del caso y acompanamiento',
+    body: 'Tras la deliberacion, el comite aprueba finalizar el plan con sesiones de seguimiento domiciliario. ¿Que accion cierra mejor el caso?',
+    options: [
+      { id: 'a', label: 'Cerrar la historia clinica y no volver a contactar al paciente.' },
+      { id: 'b', label: 'Documentar la decision, entregar un plan domiciliario por escrito, coordinar con atencion primaria y verificar la comprension del paciente.' },
+      { id: 'c', label: 'Pedir al paciente que firme un documento sin explicarle el contenido.' },
+      { id: 'd', label: 'Sugerir al paciente que demande a la aseguradora para resolver el alta.' },
+    ],
+    correctId: 'b',
+    rationale: 'El cierre responsable combina registro, continuidad del cuidado y verificacion de la comprension, en coherencia con beneficencia y responsabilidad profesional.',
+  },
+];
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Actividad 1: analisis de decisiones frente a la doble lealtad en fisioterapia." />
+    <title>Actividad 1 | Doble lealtad en fisioterapia</title>
+  </head>
+  <body class="m-0 bg-cream-50 font-sans text-ink-950 antialiased">
+    <header class="bg-[radial-gradient(circle_at_75%_30%,rgba(75,214,181,0.32),transparent_24rem),linear-gradient(135deg,rgba(7,21,18,0.94),rgba(17,47,39,0.92))] text-cream-50">
+      <nav class={`${pageShell} flex flex-wrap items-center justify-between gap-3 py-6`} aria-label="Navegacion principal">
+        <a href="/" class="flex items-center gap-3 no-underline">
+          <span class="grid size-11 place-items-center rounded-full bg-gold-400 font-black text-ink-950" aria-hidden="true">DL</span>
+          <strong class="text-[0.95rem] font-black uppercase tracking-[0.06em]">Stand bioetico</strong>
+        </a>
+        <div class="flex flex-wrap items-center gap-3">
+          <a href="/actividad-2/" class="rounded-full border border-cream-50/30 px-4 py-2 text-sm font-extrabold text-cream-50 no-underline">Actividad 2</a>
+          <a href="/" class="rounded-full bg-cream-50 px-4 py-2 text-sm font-extrabold text-ink-950 no-underline">Volver al stand</a>
+        </div>
+      </nav>
+      <section class={`${pageShell} grid gap-6 py-[clamp(2rem,5vw,4.5rem)]`}>
+        <p class={kicker}>Actividad {activityNumber} de 2 | Analisis de decisiones</p>
+        <h1 class={`${heading} max-w-[900px] text-[clamp(2.4rem,5vw,4.6rem)]`}>{activityTitle}</h1>
+        <p class="max-w-[760px] text-[1.04rem] leading-[1.7] text-cream-50/85">{activityDescription}</p>
+      </section>
+    </header>
+
+    <main>
+      <section class={sectionShell}>
+        <div class={`${panelCard} mb-8`}>
+          <p class="mb-3 text-[0.78rem] font-black uppercase tracking-[0.18em] text-clay-500">Recordatorio del caso</p>
+          <p class="text-[1.04rem] leading-[1.7] text-[#52615d]">{caseSummary}</p>
+        </div>
+
+        <div
+          data-activity
+          class="grid gap-5 rounded-[2rem] border border-[rgba(7,21,18,0.14)] bg-[#fffdf5] p-6 shadow-[0_18px_52px_rgba(7,21,18,0.08)] max-sm:p-5"
+          role="region"
+          aria-label="Actividad 1: analisis de decisiones"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <strong class="text-[0.78rem] font-black uppercase tracking-[0.18em] text-clay-500" data-activity-stage>Pantalla inicial</strong>
+            <span class="text-[0.86rem] font-extrabold text-ink-950/80" data-activity-progress aria-live="polite">Progreso 0 de 5</span>
+          </div>
+
+          <div data-activity-screen-intro class="grid gap-3">
+            <h2 class="m-0 text-2xl font-black">Bienvenida al analisis de decisiones</h2>
+            <p class="m-0 text-[1rem] leading-[1.6] text-[#52615d]">Vas a deliberar sobre cinco momentos del caso de Sofia. Lee con atencion, elige una alternativa y revisa la justificacion bioetica antes de continuar.</p>
+            <p class="m-0 rounded-2xl border border-clay-500/30 bg-clay-500/10 p-3 text-[0.95rem] leading-[1.55] text-ink-950/90"><strong class="block text-[0.78rem] font-black uppercase tracking-[0.16em] text-clay-500">Recuerda</strong>No hay respuestas perfectas: lo importante es justificar con principios bioeticos.</p>
+            <button
+              type="button"
+              data-activity-start
+              class="mt-2 inline-flex w-fit items-center justify-center rounded-full bg-ink-950 px-6 py-3 text-sm font-black text-cream-50 transition-transform duration-200 hover:-translate-y-0.5"
+            >
+              Iniciar actividad
+            </button>
+          </div>
+
+          <div data-activity-screen-question class="hidden grid gap-4">
+            <p class="m-0 text-[0.86rem] font-extrabold uppercase tracking-[0.18em] text-clay-500" data-activity-question-number>Pregunta 1 de 5</p>
+            <h3 class="m-0 text-2xl font-black" data-activity-question-title></h3>
+            <p class="m-0 text-[1rem] leading-[1.6] text-[#52615d]" data-activity-question-body></p>
+            <fieldset class="m-0 grid gap-3 border-0 p-0" data-activity-options></fieldset>
+            <div class="hidden rounded-2xl border p-4 text-[0.95rem] leading-[1.55]" data-activity-feedback aria-live="polite"></div>
+            <div class="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                data-activity-confirm
+                class="inline-flex min-h-11 items-center justify-center rounded-full bg-ink-950 px-5 py-2 text-sm font-black text-cream-50 transition-transform duration-200 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:bg-ink-950/30 disabled:text-cream-50/60"
+                disabled
+              >
+                Confirmar respuesta
+              </button>
+              <button
+                type="button"
+                data-activity-next
+                class="hidden inline-flex min-h-11 items-center justify-center rounded-full bg-clay-500 px-5 py-2 text-sm font-black text-cream-50 transition-transform duration-200 hover:-translate-y-0.5"
+              >
+                Siguiente pregunta
+              </button>
+            </div>
+          </div>
+
+          <div data-activity-screen-result class="hidden grid gap-4">
+            <h3 class="m-0 text-2xl font-black">Resultado del analisis</h3>
+            <p class="m-0 text-[1rem] leading-[1.6] text-[#52615d]" data-activity-summary></p>
+            <ul class="m-0 grid gap-2 text-[0.95rem] leading-[1.55]" data-activity-review></ul>
+            <ul class="m-0 grid list-disc gap-2 pl-5 text-[#52615d] max-sm:pl-5">
+              <li>Identifica los principios bioeticos en juego en cada decision profesional.</li>
+              <li>Diferencia entre obediencia institucional y objecion profesional fundamentada.</li>
+              <li>Reconoce la importancia de documentar la decision y de coordinar la continuidad del cuidado.</li>
+            </ul>
+            <div class="flex flex-wrap gap-3">
+              <button
+                type="button"
+                data-activity-restart
+                class="inline-flex min-h-11 items-center justify-center rounded-full bg-ink-950 px-5 py-2 text-sm font-black text-cream-50 transition-transform duration-200 hover:-translate-y-0.5"
+              >
+                Reiniciar actividad
+              </button>
+              <a
+                href="/actividad-2/"
+                class="inline-flex min-h-11 items-center justify-center rounded-full bg-clay-500 px-5 py-2 text-sm font-black text-cream-50 no-underline transition-transform duration-200 hover:-translate-y-0.5"
+              >
+                Ir a la actividad 2
+              </a>
+              <a
+                href="/"
+                class="inline-flex min-h-11 items-center justify-center rounded-full border border-ink-950/20 px-5 py-2 text-sm font-black text-ink-950 no-underline transition-transform duration-200 hover:-translate-y-0.5"
+              >
+                Volver al stand
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="flex items-center justify-between gap-4 bg-ink-950 px-[clamp(1rem,4vw,2rem)] py-6 text-cream-50/80 max-sm:flex-col max-sm:items-start">
+      <p class="m-0">Actividad 1 - Analisis de decisiones | Stand bioetico de doble lealtad en fisioterapia.</p>
+      <a href="/" class="font-black text-cream-50">Volver al stand</a>
+    </footer>
+
+    <script is:inline define:vars={{ quiz }}>
+      (() => {
+        const root = document.querySelector('[data-activity]');
+        if (!root || !Array.isArray(quiz)) return;
+
+        const intro = root.querySelector('[data-activity-screen-intro]');
+        const questionScreen = root.querySelector('[data-activity-screen-question]');
+        const resultScreen = root.querySelector('[data-activity-screen-result]');
+        const stageLabel = root.querySelector('[data-activity-stage]');
+        const progress = root.querySelector('[data-activity-progress]');
+        const questionNumber = root.querySelector('[data-activity-question-number]');
+        const questionTitle = root.querySelector('[data-activity-question-title]');
+        const questionBody = root.querySelector('[data-activity-question-body]');
+        const optionsField = root.querySelector('[data-activity-options]');
+        const feedback = root.querySelector('[data-activity-feedback]');
+        const confirmBtn = root.querySelector('[data-activity-confirm]');
+        const nextBtn = root.querySelector('[data-activity-next]');
+        const startBtn = document.querySelector('[data-activity-start]');
+        const restartBtn = root.querySelector('[data-activity-restart]');
+        const summary = root.querySelector('[data-activity-summary]');
+        const review = root.querySelector('[data-activity-review]');
+
+        let current = 0;
+        let selected = null;
+        const answers = quiz.map(() => null);
+
+        const setStage = (label) => { if (stageLabel) stageLabel.textContent = label; };
+        const setProgress = () => { if (progress) progress.textContent = `Progreso ${Math.min(current + (selected ? 1 : 0), quiz.length)} de ${quiz.length}`; };
+
+        const showIntro = () => {
+          intro.classList.remove('hidden');
+          intro.classList.add('grid');
+          questionScreen.classList.add('hidden');
+          questionScreen.classList.remove('grid');
+          resultScreen.classList.add('hidden');
+          resultScreen.classList.remove('grid');
+          setStage('Pantalla inicial');
+          setProgress();
+        };
+
+        const showResult = () => {
+          intro.classList.add('hidden');
+          intro.classList.remove('grid');
+          questionScreen.classList.add('hidden');
+          questionScreen.classList.remove('grid');
+          resultScreen.classList.remove('hidden');
+          resultScreen.classList.add('grid');
+          setStage('Resultado');
+
+          const correct = answers.filter((value) => value === true).length;
+          if (summary) {
+            summary.textContent = `Respondiste correctamente ${correct} de ${quiz.length} preguntas. Usa la revision para reforzar el analisis bioetico antes de la videopresentacion.`;
+          }
+          if (review) {
+            review.innerHTML = '';
+            quiz.forEach((q, index) => {
+              const li = document.createElement('li');
+              li.className = 'rounded-2xl border border-[rgba(7,21,18,0.14)] bg-[#fffdf5] p-3';
+              const ok = answers[index] === true;
+              li.innerHTML = `<strong class="block text-[0.78rem] font-black uppercase tracking-[0.16em] ${ok ? 'text-moss-700' : 'text-clay-500'}">Pregunta ${index + 1} | ${ok ? 'Aciertos' : 'Revisa la justificacion'}</strong><span class="mt-1 block text-[0.95rem] leading-[1.55] text-[#52615d]">${q.rationale}</span>`;
+              review.appendChild(li);
+            });
+          }
+        };
+
+        const renderQuestion = () => {
+          const q = quiz[current];
+          questionNumber.textContent = `Pregunta ${current + 1} de ${quiz.length}`;
+          questionTitle.textContent = q.title;
+          questionBody.textContent = q.body;
+          optionsField.innerHTML = '';
+          q.options.forEach((option) => {
+            const wrapper = document.createElement('label');
+            wrapper.className = 'flex cursor-pointer items-start gap-3 rounded-2xl border border-[rgba(7,21,18,0.14)] bg-[#fffdf5] p-3 text-[0.95rem] leading-[1.5] text-ink-950 transition-colors hover:border-clay-500';
+            wrapper.innerHTML = `<input type="radio" name="activity-option" value="${option.id}" class="mt-1 accent-clay-500" /><span>${option.label}</span>`;
+            optionsField.appendChild(wrapper);
+          });
+          feedback.classList.add('hidden');
+          feedback.classList.remove('border-moss-700', 'border-clay-500', 'text-moss-700', 'text-ink-950');
+          confirmBtn.disabled = true;
+          nextBtn.classList.add('hidden');
+          selected = null;
+          setStage('Pregunta ' + (current + 1));
+          setProgress();
+        };
+
+        const startActivity = () => {
+          current = 0;
+          answers.fill(null);
+          intro.classList.add('hidden');
+          intro.classList.remove('grid');
+          resultScreen.classList.add('hidden');
+          resultScreen.classList.remove('grid');
+          questionScreen.classList.remove('hidden');
+          questionScreen.classList.add('grid');
+          renderQuestion();
+        };
+
+        if (startBtn) {
+          startBtn.addEventListener('click', startActivity);
+        }
+
+        if (optionsField) {
+          optionsField.addEventListener('change', (event) => {
+            const target = event.target;
+            if (target && target.name === 'activity-option') {
+              selected = target.value;
+              confirmBtn.disabled = false;
+              setProgress();
+            }
+          });
+        }
+
+        if (confirmBtn) {
+          confirmBtn.addEventListener('click', () => {
+            if (!selected) return;
+            const q = quiz[current];
+            const isCorrect = selected === q.correctId;
+            answers[current] = isCorrect;
+            feedback.classList.remove('hidden');
+            feedback.classList.add(isCorrect ? 'border-moss-700' : 'border-clay-500');
+            feedback.classList.add(isCorrect ? 'text-moss-700' : 'text-ink-950');
+            feedback.textContent = `${isCorrect ? 'Respuesta correcta.' : 'Respuesta para revisar.'} ${q.rationale}`;
+            confirmBtn.disabled = true;
+            nextBtn.textContent = current === quiz.length - 1 ? 'Ver resultado' : 'Siguiente pregunta';
+            nextBtn.classList.remove('hidden');
+            nextBtn.focus();
+            setProgress();
+          });
+        }
+
+        if (nextBtn) {
+          nextBtn.addEventListener('click', () => {
+            if (current < quiz.length - 1) {
+              current += 1;
+              renderQuestion();
+            } else {
+              showResult();
+            }
+          });
+        }
+
+        if (restartBtn) {
+          restartBtn.addEventListener('click', () => {
+            current = 0;
+            answers.fill(null);
+            selected = null;
+            showIntro();
+          });
+        }
+
+        showIntro();
+      })();
+    </script>
+  </body>
+</html>
